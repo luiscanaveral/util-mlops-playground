@@ -1,0 +1,49 @@
+# DVC Pipeline Configuration
+# ============================
+# Preprocessing, Training, and Evaluation stages
+# DVC automatically tracks dependencies and outputs (data, metrics)
+
+stages:
+  preprocess:
+    cmd: python src/data/preprocess.py \
+           --input data/raw/iris.csv \
+           --output data/processed/processed_iris.csv \
+           --config-output configs/preprocess_config.json
+    deps:
+      - src/data/preprocess.py
+      - data/raw/iris.csv
+    outs:
+      - data/processed/processed_iris.csv
+    params:
+      - configs/params.yaml:
+          - preprocess
+
+  train:
+    cmd: python src/models/train.py \
+           --train data/processed/processed_iris.csv \
+           --model models/model.pkl \
+           --params configs/params.yaml \
+           --test-out data/processed/test_iris.csv
+    deps:
+      - src/models/train.py
+      - data/processed/processed_iris.csv
+      - configs/params.yaml
+    outs:
+      - models/model.pkl
+      - data/processed/test_iris.csv
+
+  evaluate:
+    cmd: python src/models/evaluate.py \
+           --model models/model.pkl \
+           --test data/processed/test_iris.csv \
+           --out reports/eval.txt
+    deps:
+      - src/models/evaluate.py
+      - models/model.pkl
+      - data/processed/test_iris.csv
+    outs:
+      - reports/eval.txt
+      - reports/metrics/
+    metrics:
+      - reports/eval.txt:
+          cache: false

@@ -1,0 +1,23 @@
+{
+  "numeric_cols": [
+    "sepal length (cm)",
+    "sepal width (cm)",
+    "petal length (cm)",
+    "petal width (cm)"
+  ],
+  "categorical_cols": [],
+  "target_col": "target",
+  "label_encoders": {},
+  "scaler_mean": [
+    5.843333333333334,
+    3.0573333333333337,
+    3.7580000000000005,
+    1.1993333333333336
+  ],
+  "scaler_scale": [
+    0.8253012917851409,
+    0.4344109677354946,
+    1.759404065775303,
+    0.7596926279021594
+  ]
+}

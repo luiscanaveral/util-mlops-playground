@@ -1,0 +1,49 @@
+version: "3.8"
+
+services:
+  # ==========================================================================
+  # MLflow Tracking Server
+  # ==========================================================================
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.8.0
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./mlruns:/mlflow/mlruns
+      - ./mlartifacts:/mlflow/mlartifacts
+    environment:
+      - MLFLOW_TRACKING_URI=http://0.0.0.0:5000
+    command: >
+      mlflow server
+      --host 0.0.0.0
+      --port 5000
+      --backend-store-uri /mlflow/mlruns
+      --default-artifact-root /mlflow/mlartifacts
+    networks:
+      - mlops-network
+    restart: unless-stopped
+
+  # ==========================================================================
+  # FastAPI Model Serving
+  # ==========================================================================
+  api:
+    build: .
+    image: mlops-iris-api:latest
+    ports:
+      - "8000:8000"
+    environment:
+      - MODEL_PATH=models/model.pkl
+      - CONFIG_PATH=configs/preprocess_config.json
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+    volumes:
+      - ./models/model.pkl:/app/models/model.pkl:ro
+      - ./configs/preprocess_config.json:/app/configs/preprocess_config.json:ro
+    depends_on:
+      - mlflow
+    networks:
+      - mlops-network
+    restart: unless-stopped
+
+networks:
+  mlops-network:
+    driver: bridge
